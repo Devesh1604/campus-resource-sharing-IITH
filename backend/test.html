@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Resource API</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        input, select, textarea { display: block; margin: 10px 0; padding: 8px; width: 300px; }
+        button { padding: 10px 20px; background: #4CAF50; color: white; border: none; cursor: pointer; }
+        pre { background: #f0f0f0; padding: 10px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Create a New Resource</h1>
+    
+    <input type="text" id="title" placeholder="Title" />
+    <textarea id="description" placeholder="Description"></textarea>
+    <select id="category">
+        <option value="Books">Books</option>
+        <option value="Electronics">Electronics</option>
+        <option value="Lab Equipment">Lab Equipment</option>
+        <option value="Study Notes">Study Notes</option>
+        <option value="Articles">Articles</option>
+        <option value="Other">Other</option>
+    </select>
+    <select id="type">
+        <option value="Physical">Physical</option>
+        <option value="Digital">Digital</option>
+    </select>
+    <input type="text" id="ownerId" placeholder="Owner ID (from /api/users)" />
+    <input type="text" id="ownerName" placeholder="Owner Name" />
+    
+    <button onclick="createResource()">Create Resource</button>
+    
+    <h2>All Resources</h2>
+    <button onclick="getResources()">Refresh Resources</button>
+    <pre id="result">Click refresh to see resources</pre>
+
+    <script>
+        async function createResource() {
+            const data = {
+                title: document.getElementById('title').value,
+                description: document.getElementById('description').value,
+                category: document.getElementById('category').value,
+                type: document.getElementById('type').value,
+                ownerId: document.getElementById('ownerId').value,
+                ownerName: document.getElementById('ownerName').value
+            };
+            
+            const response = await fetch('http://localhost:5000/api/resources', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            const result = await response.json();
+            alert(result.message || result.error);
+            getResources();
+        }
+        
+        async function getResources() {
+            const response = await fetch('http://localhost:5000/api/resources');
+            const data = await response.json();
+            document.getElementById('result').innerHTML = JSON.stringify(data, null, 2);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Review API</title>
+</head>
+<body>
+    <h1>Test Review API</h1>
+    
+    <div>
+        <h3>Resource ID:</h3>
+        <input type="text" id="resourceId" style="width: 400px" placeholder="Paste resource ID here"/>
+        <br/><br/>
+        
+        <h3>User ID:</h3>
+        <input type="text" id="userId" style="width: 400px" placeholder="Paste user ID here"/>
+        <br/><br/>
+        
+        <h3>User Name:</h3>
+        <input type="text" id="userName" style="width: 400px" placeholder="Your name"/>
+        <br/><br/>
+        
+        <h3>Rating:</h3>
+        <select id="rating">
+            <option value="5">5 Stars</option>
+            <option value="4">4 Stars</option>
+            <option value="3">3 Stars</option>
+            <option value="2">2 Stars</option>
+            <option value="1">1 Star</option>
+        </select>
+        <br/><br/>
+        
+        <h3>Comment:</h3>
+        <textarea id="comment" rows="3" cols="50" placeholder="Write your review here"></textarea>
+        <br/><br/>
+        
+        <button onclick="submitReview()">Submit Review</button>
+    </div>
+    
+    <div id="result" style="margin-top: 20px; background: #f0f0f0; padding: 10px; border-radius: 5px;"></div>
+
+    <script>
+        async function submitReview() {
+            const resourceId = document.getElementById('resourceId').value;
+            const userId = document.getElementById('userId').value;
+            const userName = document.getElementById('userName').value;
+            const rating = document.getElementById('rating').value;
+            const comment = document.getElementById('comment').value;
+            
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = 'Submitting...';
+            
+            try {
+                const response = await fetch(`http://localhost:5000/api/resources/${resourceId}/reviews`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        rating: parseInt(rating),
+                        comment: comment,
+                        userId: userId,
+                        userName: userName
+                    })
+                });
+                
+                const data = await response.json();
+                resultDiv.innerHTML = JSON.stringify(data, null, 2);
+                
+                if (response.ok) {
+                    alert('Review added successfully!');
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                resultDiv.innerHTML = 'Error: ' + error.message;
+                alert('Failed: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>

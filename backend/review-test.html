@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Review API Test</title>
+</head>
+<body style="font-family: Arial; padding: 20px;">
+    <h1>Test Review API</h1>
+    
+    <div>
+        <p><strong>Resource ID:</strong> <span id="resourceId">6a10107f9022568ed7f3a21f</span></p>
+        <p><strong>User ID:</strong> <span id="userId">6a0ffb379022568ed7f3a21d</span></p>
+        
+        <button onclick="submitReview()" style="padding: 10px 20px; background: blue; color: white; border: none;">Submit Test Review</button>
+    </div>
+    
+    <div id="result" style="margin-top: 20px; padding: 10px; background: #eee;"></div>
+
+    <script>
+        async function submitReview() {
+            const resourceId = document.getElementById('resourceId').innerText;
+            const userId = document.getElementById('userId').innerText;
+            const resultDiv = document.getElementById('result');
+            
+            resultDiv.innerHTML = 'Sending request...';
+            
+            const url = `http://localhost:5000/api/resources/${resourceId}/reviews`;
+            const data = {
+                rating: 5,
+                comment: 'Test review from HTML page',
+                userId: userId,
+                userName: 'Devesh'
+            };
+            
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const responseData = await response.json();
+                
+                if (response.ok) {
+                    resultDiv.innerHTML = `<span style="color: green;">✅ SUCCESS!</span><br>Response: ${JSON.stringify(responseData, null, 2)}`;
+                    alert('Review added successfully!');
+                } else {
+                    resultDiv.innerHTML = `<span style="color: red;">❌ ERROR!</span><br>${JSON.stringify(responseData, null, 2)}`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<span style="color: red;">❌ FETCH ERROR:</span><br>${error.message}`;
+            }
+        }
+    </script>
+</body>
+</html>
