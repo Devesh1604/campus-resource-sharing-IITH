@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Login from './Login';
 import Register from './Register';
 import Resources from './Resources';
@@ -7,6 +7,7 @@ import Dashboard from './Dashboard';
 import AdvancedChat from './AdvancedChat';
 import Leaderboard from './Leaderboard';
 import Admin from './Admin';
+import News from './News';
 import Navbar from './components/Navbar';
 import AnimatedBackground from './components/AnimatedBackground';
 import SparkleCursor from './components/SparkleCursor';
@@ -17,6 +18,15 @@ function App() {
   const [currentUser, setCurrentUser] = useState(null);
   const [showRegister, setShowRegister] = useState(false);
   const [currentPage, setCurrentPage] = useState('dashboard');
+
+  // Listen for page change events from Dashboard
+  useEffect(() => {
+    const handlePageChange = (event) => {
+      setCurrentPage(event.detail);
+    };
+    window.addEventListener('changePage', handlePageChange);
+    return () => window.removeEventListener('changePage', handlePageChange);
+  }, []);
 
   const handleLogin = (user) => {
     setCurrentUser(user);
@@ -69,13 +79,14 @@ function App() {
         onLogout={handleLogout}
       />
       
-      <div style={{ padding: '20px', maxWidth: '1200px', margin: '0 auto' }}>
+      <div style={{ padding: '20px', maxWidth: '1400px', margin: '0 auto' }}>
         {currentPage === 'dashboard' && <Dashboard user={currentUser} />}
         {currentPage === 'resources' && <Resources />}
         {currentPage === 'leaderboard' && <Leaderboard />}
         {currentPage === 'profile' && <Profile user={currentUser} onUpdate={handleUpdateUser} />}
         {currentPage === 'chat' && <AdvancedChat user={currentUser} />}
         {currentPage === 'admin' && <Admin user={currentUser} />}
+        {currentPage === 'news' && <News />}
       </div>
       
       <SparkleCursor />
